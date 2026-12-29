@@ -379,7 +379,7 @@ function say(text, bad) { $('msg').textContent = text; $('msg').classList.toggle
 function busy(on) { field.classList.toggle('busy', on); go.disabled = on; const s = go.firstElementChild; s.dataset.t = s.textContent = on ? 'Recherche…' : 'Voir mes stats'; }
 async function greet() {
   srv = await API.state(); if (ticket) return;
-  say(!srv ? 'Version en ligne : le profil affiché est un exemple. La recherche marche depuis « Lancer le site.bat ».' : srv[G] ? 'Le profil affiché est un exemple. Entre ton Riot ID pour voir le tien.' : `Pour chercher un compte ${JEU[G]}, ajoute ta clé dans le fichier cles.txt.`);
+  say(!srv ? 'Le profil affiché est un exemple. La recherche de compte n’est pas encore ouverte.' : srv[G] ? 'Le profil affiché est un exemple. Entre ton Riot ID pour voir le tien.' : API.local ? `Pour chercher un compte ${JEU[G]}, ajoute ta clé dans le fichier cles.txt.` : `Le profil affiché est un exemple. La recherche ${JEU[G]} n’est pas encore ouverte.`);
 }
 async function search(id, g, jump) {
   const mine = ++ticket; busy(true);
@@ -408,7 +408,8 @@ $('search').addEventListener('submit', async e => {
     field.classList.remove('shake'); field.offsetWidth; field.classList.add('shake'); input.focus(); return;
   }
   input.removeAttribute('aria-invalid'); srv = await API.state();
-  if (!srv) { say('Cette version en ligne ne peut pas chercher de compte. Lance le site sur ton PC avec « Lancer le site.bat ».', true); return; }
+  if (!srv) { say('La recherche de compte n’est pas disponible pour le moment.', true); return; }
+  if (!API.local && !srv[G]) { say(`La recherche ${JEU[G]} n’est pas encore ouverte.`, true); return; }
   search(v, G, true);
 });
 $('again').addEventListener('click', () => { scrollTo({ top: 0 }); input.focus({ preventScroll: true }); });

@@ -1,4 +1,4 @@
-/* Vraies données : appelle le serveur local, puis traduit les réponses dans le format affiché par script.js.
+/* Vraies données : appelle le serveur local ou, en ligne, le relais indiqué dans config.js, puis traduit les réponses dans le format affiché par script.js.
    LoL : API officielle de Riot. Valorant : API communautaire HenrikDev. */
 const API = (() => {
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -14,15 +14,17 @@ const API = (() => {
   const camp = (name, ally) => `<em class="${ally ? 'ally' : 'foe'}">${esc(name)}</em>`;
 
   class Souci extends Error {}
-  const src = { lol: 'Riot', val: 'HenrikDev' };
+  const src = { lol: 'Riot', val: 'HenrikDev' }, jeu = { lol: 'League of Legends', val: 'Valorant' };
+  const local = ['localhost', '127.0.0.1'].includes(location.hostname), base = local ? '' : RELAIS.trim().replace(/\/+$/, '').replace(/^(?!https?:\/\/)(?=.)/, 'https://');
   async function call(game, path, host, tries = 0) {
     let r;
-    try { r = await fetch(`/api/${game}?${host ? `h=${host}&` : ''}p=${enc(path)}`); } catch { throw new Souci('Le serveur local ne répond plus. Relance « Lancer le site.bat ».'); }
+    try { r = await fetch(`${base}/api/${game}?${host ? `h=${host}&` : ''}p=${enc(path)}`); } catch { throw new Souci(local ? 'Le serveur local ne répond plus. Relance « Lancer le site.bat ».' : 'La recherche ne répond pas pour le moment. Réessaie dans quelques minutes.'); }
     if (r.ok) return r.json();
     const wait = +r.headers.get('Retry-After') || 60;
     /* petite pause demandée par l'API : on attend et on reprend sans déranger */
     if (r.status === 429 && wait <= 15 && tries < 4) { await new Promise(ok => setTimeout(ok, wait * 1000 + 300)); return call(game, path, host, tries + 1); }
     const body = await r.json().catch(() => ({}));
+    if (!local && (r.status === 401 || r.status === 403)) throw Object.assign(new Souci(`La recherche ${jeu[game]} est indisponible pour le moment.`), { status: r.status });
     if (body.erreur === 'cle') throw new Souci(`Il manque la clé ${src[game]} dans le fichier cles.txt.`);
     throw Object.assign(new Souci({
       401: `La clé ${src[game]} est refusée. Vérifie-la dans cles.txt.`,
@@ -301,7 +303,8 @@ const API = (() => {
 
   return {
     Souci, esc,
-    async state() { try { const r = await fetch('/api/etat'); const j = await r.json(); return j.riftspike ? j : null; } catch { return null; } },
+    local,
+    async state() { if (!local && !base) return null; try { const r = await fetch(base + '/api/etat'); const j = await r.json(); return j.riftspike ? j : null; } catch { return null; } },
     METRICS, rankScore, load: (game, id, say, { light } = {}) => { const i = id.lastIndexOf('#'); return (game === 'lol' ? lol : val)(id.slice(0, i).trim(), id.slice(i + 1).trim(), say, light); }
   };
 })();

@@ -81,7 +81,8 @@ box.addEventListener('submit', async e => {
     say(wrong ? 'Écris les deux Riot ID en entier, par exemple Pseudo#EUW.' : 'Entre deux comptes différents.', true); (wrong || B).setAttribute('aria-invalid', 'true'); (wrong || B).focus();
     box.classList.remove('shake'); box.offsetWidth; box.classList.add('shake'); return;
   }
-  const s = await RS.server(); if (!s) { say('Cette version en ligne ne peut pas chercher de compte. Lance le site sur ton PC avec « Lancer le site.bat ».', true); return; }
+  const s = await RS.server(); if (!s) { say('La recherche de compte n’est pas disponible pour le moment.', true); return; }
+  if (!API.local && !s[RS.game()]) { say('La recherche n’est pas encore ouverte pour ce jeu.', true); return; }
   ids = [a, b]; pairs = { val: null, lol: null }; run();
 });
 
@@ -92,7 +93,7 @@ RS.vs = {
     if (ids && !pairs[g]) return run();
     if (pairs[g]) return say(`${pairs[g][0].id} contre ${pairs[g][1].id}, sur ${pairs[g][0].note} et ${pairs[g][1].note}.`);
     const k = turn, s = await RS.server(); if (k !== turn) return;
-    say(!s ? 'Comparaison d’exemple. La recherche marche depuis « Lancer le site.bat ».' : s[g] ? 'Comparaison d’exemple. Entre deux Riot ID pour comparer de vrais comptes.' : 'Comparaison d’exemple. Pour de vrais comptes, ajoute ta clé dans le fichier cles.txt.');
+    say(!s || (!API.local && !s[g]) ? 'Comparaison d’exemple. La recherche de compte n’est pas encore ouverte.' : s[g] ? 'Comparaison d’exemple. Entre deux Riot ID pour comparer de vrais comptes.' : 'Comparaison d’exemple. Pour de vrais comptes, ajoute ta clé dans le fichier cles.txt.');
   },
   resize: drawChart,
   frame(y) { ['a', 'b'].forEach((k, i) => { const f = $('vF' + k); f.style.setProperty('--px', mouse.nx * (i ? -26 : 26) + 'px'); f.style.setProperty('--py', y * .16 + mouse.ny * 14 + 'px'); }); },
