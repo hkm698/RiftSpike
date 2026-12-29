@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="fr" data-game="val">
+<head>
+<meta charset="utf-8">
+<title>Riftspike tracker</title>
+<meta name="claude:search" content="Site vitrine animé d’un tracker de statistiques Valorant et League of Legends. On bascule d’un jeu à l’autre, on rejoue une partie en faisant défiler la page, on charge un compte Riot (version locale) ou on survole un profil d’exemple (courbe de rang, parties, agents, activité), on voit le meilleur rang atteint et les records, on monte l’échelle des rangs et on compare deux comptes sur la page Comparatif. Illustré avec des agents et des champions. Thème sombre bleu nuit avec aurores violette et rose. Autres noms : stats tracker, op.gg, tracker.gg, landing page gaming.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600&family=IBM+Plex+Mono&family=Inter:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+
+<a class="skip" href="#profil">Aller au profil d’exemple</a>
+<div class="progress" aria-hidden="true"><i id="bar"></i></div>
+
+<header class="nav" id="nav">
+  <a class="logo" href="#top">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path class="l1" d="M4 5h7l12 22h-7z"/><path class="l2" d="M21 5h7l-6.500 12-3.500-6.500z"/></svg>
+    Riftspike
+  </a>
+  <nav aria-label="Sections">
+    <span class="pill" id="pill" aria-hidden="true"></span>
+    <a href="#replay">Replay</a><a href="#profil">Profil</a><a href="#sommet">Records</a><a href="#rangs">Rangs</a><a href="#comparatif">Comparatif</a>
+  </nav>
+  <div class="switch" role="group" aria-label="Choisir le jeu">
+    <i aria-hidden="true"></i>
+    <button type="button" id="g-val" data-g="val" aria-pressed="true">Valorant</button>
+    <button type="button" id="g-lol" data-g="lol" aria-pressed="false">LoL</button>
+  </div>
+</header>
+
+<main id="top">
+
+<section class="hero" id="hero">
+  <div class="aurora" aria-hidden="true"><b class="purple"></b><b class="pink"></b></div>
+  <canvas id="dots" aria-hidden="true"></canvas>
+  <div class="wrap hero-grid">
+    <div class="hero-text">
+      <h1 aria-label="Tes parties Valorant et LoL, relues à la seconde."><span class="ln"><span>Tes parties</span></span><span class="ln"><span>Valorant et LoL,</span></span><span class="ln"><span>relues à la seconde.</span></span></h1>
+      <p class="lead rise" style="--d:.45s">Entre ton Riot ID : ton rang, tes duels et chaque moment où la partie a basculé s’affichent sur une seule page.</p>
+      <form id="search" class="rise" style="--d:.58s" novalidate>
+        <label for="riotid">Riot ID</label>
+        <div class="field">
+          <input id="riotid" name="riotid" type="text" placeholder="Pseudo#EUW" autocomplete="off" spellcheck="false" maxlength="24" aria-describedby="msg">
+          <button class="btn white" data-mag><span data-t="Voir mes stats">Voir mes stats</span></button>
+        </div>
+        <p id="msg" role="status">Le profil affiché est un exemple.</p>
+      </form>
+    </div>
+    <div class="stage rise" style="--d:.3s" id="stage">
+      <div class="stage-in" id="stageIn">
+        <article class="panel code" data-z="0">
+          <header><i></i><i></i><i></i><span id="file"></span></header>
+          <pre id="json"></pre>
+        </article>
+        <div class="hero-fig" id="hFig"></div>
+        <article class="panel rankp" data-z="70">
+          <div id="hEmblem" class="emb"></div>
+          <div><strong id="hRank"></strong><span id="hPts"></span><div class="gauge"><i id="hGauge"></i></div></div>
+        </article>
+        <article class="panel feed" data-z="120"><ul id="hFeed"></ul></article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="marquee" aria-hidden="true"><div id="mq"></div></div>
+
+<section class="replay" id="replay">
+  <div class="pin">
+    <div class="wrap replay-grid">
+      <header class="r-head">
+        <p class="eyebrow" id="rMeta"></p>
+        <h2 id="rTitle"></h2>
+      </header>
+      <div class="board" id="board">
+        <svg id="map" viewBox="0 0 400 400" role="img"></svg>
+      </div>
+      <div class="r-side">
+        <div class="r-top">
+          <div><span id="bigL">Chances de victoire</span><output id="prob">50 %</output></div>
+          <div><span id="subL"></span><output id="subV"></output></div>
+          <div><span>Temps</span><output id="clock">0:00</output></div>
+        </div>
+        <svg id="wp" aria-hidden="true"></svg>
+        <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Position dans la partie">
+        <ol class="events" id="events"></ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="profile wrap" id="profil">
+  <p class="eyebrow">Profil</p>
+  <h2 data-words>Ce que tu joues, quand tu gagnes, et ce qui te freine.</h2>
+  <p class="sub"><span id="kind">Profil d’exemple</span> : <b id="who">Pseudo#EUW</b>. <span id="note">Survole ou touche les graphiques pour lire le détail.</span></p>
+  <a class="btn ghost" href="#comparatif" data-mag><span data-t="Comparer avec un autre compte">Comparer avec un autre compte</span></a>
+
+  <div class="bento" id="bento">
+    <article class="card c8" data-tilt="2">
+      <h3 id="cTitle"></h3><p id="cSub"></p>
+      <svg id="curve" tabindex="0" role="img"></svg>
+    </article>
+    <article class="card c4 hot" data-tilt="7">
+      <div class="big-emb" id="pEmblem"></div>
+      <h3 id="pRank"></h3><p id="pPts"></p>
+      <dl id="pStats"></dl>
+    </article>
+    <article class="card c5" data-tilt="4">
+      <h3 id="poolT"></h3><p id="poolSub"></p>
+      <ul class="pool" id="pool"></ul>
+    </article>
+    <article class="card c7" data-tilt="0" id="mCard">
+      <button type="button" class="all" id="mAll" hidden>Toutes les parties</button>
+      <h3 id="mT"></h3><p id="mSub" role="status"></p>
+      <ul class="matches" id="matches"></ul>
+    </article>
+    <article class="card c7" data-tilt="0">
+      <h3>Tes jours de jeu</h3><p id="heatSub"></p>
+      <div class="heat" id="heat" role="img"></div>
+    </article>
+    <article class="card c5" data-tilt="4">
+      <h3 id="cmpT">Toi face à ton rang</h3><p id="cmpSub"></p>
+      <ul class="cmp" id="cmp"></ul>
+    </article>
+  </div>
+</section>
+
+<section class="peak" id="sommet">
+  <div class="aurora" aria-hidden="true"><b class="purple"></b><b class="pink"></b></div>
+  <div class="wrap peak-grid">
+    <div class="podium" id="podium">
+      <div class="peak-fig" id="kFig"></div>
+      <div class="peak-emb" id="kEmblem"></div>
+    </div>
+    <div class="peak-txt">
+      <p class="eyebrow">Meilleur rang atteint</p>
+      <h2 id="kRank"></h2>
+      <p class="sub" id="kWhen"></p>
+      <p class="gap" id="kGap"></p>
+      <h3>Tes meilleures stats</h3>
+      <p class="k-sub" id="kSub"></p>
+      <ul class="records" id="records"></ul>
+    </div>
+  </div>
+</section>
+
+<section class="ladder" id="rangs">
+  <div class="pin">
+    <div class="wrap l-head">
+      <div><p class="eyebrow">Échelle des rangs</p><h2 id="lTitle"></h2></div>
+      <p class="sub" id="lSub"></p>
+    </div>
+    <div class="track-box" id="trackBox"><ol class="track" id="track"></ol></div>
+  </div>
+</section>
+
+<section class="end" id="end">
+  <div class="aurora rise-up" id="dawn" aria-hidden="true"><b class="purple"></b><b class="pink"></b></div>
+  <div class="wrap">
+    <h2 data-words>Ta prochaine partie commence par la dernière.</h2>
+    <p class="sub">Relis-la avant de relancer une file.</p>
+    <button type="button" class="btn grad" id="again" data-mag><span data-t="Chercher mon profil">Chercher mon profil</span></button>
+  </div>
+  <div class="cast" id="cast" aria-hidden="true"></div>
+</section>
+
+</main>
+
+<main id="vs" hidden>
+  <section class="vs-top">
+    <div class="aurora" aria-hidden="true"><b class="purple"></b><b class="pink"></b></div>
+    <div class="wrap">
+      <h1>Qui est devant&nbsp;?</h1>
+      <p class="lead">Entre deux Riot ID : rang, stats et parties récentes s’affichent face à face.</p>
+      <form id="duel" class="duel" novalidate>
+        <div><label for="cA">Premier compte</label><input id="cA" type="text" placeholder="Pseudo#EUW" autocomplete="off" spellcheck="false" maxlength="24" aria-describedby="vMsg"></div>
+        <div><label for="cB">Deuxième compte</label><input id="cB" type="text" placeholder="Rival#EUW" autocomplete="off" spellcheck="false" maxlength="24" aria-describedby="vMsg"></div>
+        <button class="btn white" data-mag><span data-t="Comparer">Comparer</span></button>
+      </form>
+      <p id="vMsg" role="status">Comparaison d’exemple.</p>
+      <div class="arena go" id="arena">
+        <div class="fighter a" id="vHa">
+          <div class="f-fig" id="vFa"></div>
+          <div class="plate"><div class="emb" id="vEa"></div><div><strong id="vNa"></strong><span id="vRa"></span></div></div>
+        </div>
+        <span class="versus" aria-hidden="true">VS</span>
+        <div class="fighter b" id="vHb">
+          <div class="f-fig" id="vFb"></div>
+          <div class="plate"><div class="emb" id="vEb"></div><div><strong id="vNb"></strong><span id="vRb"></span></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="wrap vs-body">
+    <h2 id="vTitle"></h2>
+    <ul class="rows" id="vRows"></ul>
+    <div class="vs-cards">
+      <article class="card wide" id="vCurveBox"><h3>Forme récente</h3><p id="vCurveT"></p><svg id="vChart" role="img"></svg></article>
+      <article class="card mains" id="vPa"></article>
+      <article class="card mains" id="vPb"></article>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <a class="logo" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="l1" d="M4 5h7l12 22h-7z"/><path class="l2" d="M21 5h7l-6.500 12-3.500-6.500z"/></svg>Riftspike</a>
+  <p>Riftspike n’est pas approuvé par Riot Games et ne reflète pas les opinions de Riot Games ni de quiconque participant officiellement à la production ou à la gestion de ses jeux. Riot Games, Valorant et League of Legends sont des marques de Riot Games, Inc.</p>
+  <p>Tant qu’aucun compte n’est chargé, les statistiques affichées sont des exemples. Données League of Legends : API Riot. Données Valorant : API communautaire HenrikDev.</p>
+</footer>
+
+<div id="tip" role="status" aria-live="off"></div>
+<script src="data.js"></script>
+<script src="api.js"></script>
+<script src="script.js"></script>
+<script src="comparatif.js"></script>
+</body>
+</html>
